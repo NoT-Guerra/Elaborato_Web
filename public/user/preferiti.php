@@ -297,7 +297,7 @@ function format_currency($amount)
                             $immagine_url = '../assets/img/' . basename($img_db);
                         }
                     } else {
-                        $immagine_url = 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600';
+                        $immagine_url = '../assets/img/sample-analisi-bramanti.jpg';
                     }
                     ?>
                     <div class="col-xl-3 col-lg-4 col-md-6">

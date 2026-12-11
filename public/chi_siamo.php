@@ -170,7 +170,7 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
 
         <div class="row align-items-center">
             <div class="col-lg-6 mb-4 mb-lg-0">
-                <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800"
+                <img src="assets/img/sample-chi-siamo.jpg"
                     alt="Gruppo di studenti universitari che collaborano seduti a un tavolo"
                     class="img-fluid rounded-4 shadow">
             </div>

@@ -58,7 +58,7 @@ foreach ($db_items as $row) {
             $imgUrl = '../assets/img/' . basename($img_db);
         }
     } else {
-        $imgUrl = 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600';
+        $imgUrl = '../assets/img/sample-analisi-bramanti.jpg';
     }
 
     $cart_items[] = [

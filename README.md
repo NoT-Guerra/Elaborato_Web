@@ -87,6 +87,10 @@ Then open <http://localhost:8080>. On the first start MariaDB creates the schema
 
 All sample users have the password `password`. `marco.bianchi@university.it` is the admin, and the others (e.g. `giulia.rossi@studio.unibo.it`) are students.
 
+### Sample images
+
+The photos used by the sample listings and the "Chi siamo" page are stored in `public/assets/img/sample-*.jpg`, so the demo works offline and does not depend on external hotlinks. They come from [Unsplash](https://unsplash.com) and are used under the [Unsplash License](https://unsplash.com/license).
+
 ### Continuous integration
 
 GitHub Actions checks the syntax of every PHP file, then starts the stack with Docker Compose and runs a smoke test (home page, demo login, private PDF storage).
