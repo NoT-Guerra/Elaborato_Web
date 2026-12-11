@@ -4,6 +4,12 @@
 
 A web marketplace where university students buy and sell textbooks, notes and study material, both physical items and digital PDF notes. Team project for the *Web Technologies* course at the University of Bologna (Cesena campus).
 
+## Screenshots
+
+| Home page (mockup) | Admin panel |
+|---|---|
+| ![Home page mockup](mockup/pc/Index.png) | ![Admin panel](docs/screenshots/admin.png) |
+
 ## Features
 
 **Authentication and profile**
