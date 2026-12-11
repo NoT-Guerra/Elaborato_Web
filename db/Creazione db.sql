@@ -14,6 +14,7 @@ CREATE TABLE utenti (
     password VARCHAR(255) NOT NULL,
     facolta_id INT,
     isAdmin BOOLEAN DEFAULT FALSE,
+    is_attivo BOOLEAN DEFAULT TRUE,
     data_registrazione DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (facolta_id) REFERENCES facolta(id_facolta)
         ON DELETE SET NULL

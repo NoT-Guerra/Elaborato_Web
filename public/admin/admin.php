@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../app/config/database.php';
+require_once __DIR__ . '/../../app/security.php';
 
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] != true) {
     header('Location: ../auth/login.php');
@@ -27,7 +28,7 @@ $faculties = [];
 
 $query = "
     SELECT 
-        (SELECT COUNT(*) FROM utenti) as total_users,
+        (SELECT COUNT(*) FROM utenti WHERE is_attivo = 1) as total_users,
         (SELECT COUNT(*) FROM annuncio WHERE is_attivo = 1 AND is_venduto = 0) as active_announcements,
         (SELECT COUNT(*) FROM vendita) as completed_sales
 ";
@@ -47,6 +48,7 @@ $query = "
         f.nome_facolta as university
     FROM utenti u
     LEFT JOIN facolta f ON u.facolta_id = f.id_facolta
+    WHERE u.is_attivo = 1
     ORDER BY u.nome, u.cognome
 ";
 $result = $conn->query($query);
@@ -553,6 +555,7 @@ if ($result) {
     <!-- scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        const CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;
         // passo dati php a javascript
         const users = <?php echo json_encode($users); ?>;
         const announcements = <?php echo json_encode($announcements); ?>;
@@ -685,6 +688,7 @@ if ($result) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                 },
                 body: `subject=${encodeURIComponent(subject)}&faculty_id=${facultyId}`
             })
@@ -715,6 +719,7 @@ if ($result) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                 },
                 body: 'faculty=' + encodeURIComponent(faculty)
             })
@@ -746,6 +751,7 @@ if ($result) {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                     },
                     body: 'user_id=' + selectedUser.id + '&new_password=' + encodeURIComponent(newPassword)
                 })
@@ -811,6 +817,7 @@ if ($result) {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                     },
                     body: 'user_id=' + userId
                 })
@@ -841,6 +848,7 @@ if ($result) {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                     },
                     body: 'announcement_id=' + announcementId
                 })
@@ -871,6 +879,7 @@ if ($result) {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                     },
                     body: 'subject=' + encodeURIComponent(subjectName)
                 })
@@ -900,6 +909,7 @@ if ($result) {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-Token': CSRF_TOKEN,
                     },
                     body: 'faculty=' + encodeURIComponent(facultyName)
                 })

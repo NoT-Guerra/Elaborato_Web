@@ -1,12 +1,15 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../app/config/database.php';
+require_once __DIR__ . '/../../app/security.php';
 
 //controlla se l'utente è admin
 if (!isset($_SESSION['loggedin'], $_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
     header('Location: ../index.php');
     exit;
 }
+
+require_csrf_json();
 
 // controlla input
 if (!isset($_POST['user_id'], $_POST['new_password']) || !is_numeric($_POST['user_id'])) {
