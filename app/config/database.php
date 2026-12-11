@@ -1,9 +1,10 @@
 <?php
-// Configurazione database MySQL locale
-$servername = "localhost";
-$username = "root"; // Inserisci il tuo username MySQL
-$password = ""; // Inserisci la tua password MySQL
-$database = "marketplace_universitario";
+// Database connection. The values can be set with environment variables
+// (Docker Compose does this); otherwise the XAMPP defaults are used.
+$servername = getenv('DB_HOST') ?: 'localhost';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD') !== false ? getenv('DB_PASSWORD') : '';
+$database = getenv('DB_NAME') ?: 'marketplace_universitario';
 
 // Crea connessione
 $conn = new mysqli($servername, $username, $password, $database);
