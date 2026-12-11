@@ -1,0 +1,183 @@
+/*
+ * UI animations. Everything is a CSS transition or a Web Animations API call,
+ * so a new interaction always starts from the current state (interruptible).
+ * Users who ask the OS for reduced motion get instant state changes.
+ */
+:root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 01 Button press */
+.btn,
+.btn-preferiti,
+.nav-link {
+    transition: transform 160ms var(--ease-out), background-color 160ms, color 160ms, border-color 160ms, box-shadow 160ms;
+}
+.btn:active:not(:disabled),
+.btn-preferiti:active,
+.nav-link:active {
+    transform: scale(0.95);
+}
+
+/* 02 Tab indicator: a pill or bar that slides under the active item */
+.tab-indicator-host {
+    position: relative;
+    isolation: isolate;
+}
+.tab-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: transform 320ms var(--ease-out), width 320ms var(--ease-out), height 320ms var(--ease-out), opacity 200ms;
+}
+.tab-indicator.pill {
+    border-radius: 50rem;
+    background: var(--bs-primary);
+}
+.tab-indicator.bar {
+    height: 3px;
+    border-radius: 3px;
+    background: var(--bs-primary);
+}
+/* the active pill gets its colour from the indicator, not from its own background */
+#category-filters .filter-btn.active {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    color: #fff !important;
+}
+#adminTabs .nav-link.active {
+    border-bottom-color: transparent;
+}
+
+/* 03 Number counter */
+.count-up {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 04 Expanding cards: the rest of the description unfolds on hover or focus */
+.desc-expand {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 360ms var(--ease-out), opacity 240ms;
+    opacity: 0;
+}
+.desc-expand > span {
+    overflow: hidden;
+}
+.card-annuncio:hover .desc-expand,
+.card-annuncio:focus-within .desc-expand,
+.card-annuncio.is-expanded .desc-expand {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+.card-annuncio .desc-ellipsis {
+    transition: opacity 200ms;
+}
+.card-annuncio:hover .desc-ellipsis,
+.card-annuncio:focus-within .desc-ellipsis,
+.card-annuncio.is-expanded .desc-ellipsis {
+    opacity: 0;
+}
+
+/* 07 Icon morphing: two icons stacked, one rotates/scales out while the other comes in */
+.icon-morph {
+    display: inline-grid;
+    place-items: center;
+}
+.icon-morph > * {
+    grid-area: 1 / 1;
+    transition: transform 380ms var(--ease-spring), opacity 220ms;
+}
+.icon-morph > .is-hidden {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+}
+/* the theme icons are toggled with Bootstrap's d-none: keep both in the grid instead */
+.icon-morph > .d-none {
+    display: inline-block !important;
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+}
+.heart-burst {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.6);
+}
+.counter-bump {
+    display: inline-block;
+}
+
+/* 08 Expanding button: the label slides out of the icon */
+.btn-expand {
+    overflow: hidden;
+    white-space: nowrap;
+}
+.btn-expand .btn-expand-label {
+    display: inline-block;
+    max-width: 0;
+    opacity: 0;
+    margin-left: 0 !important;
+    transition: max-width 360ms var(--ease-out), opacity 220ms, margin-left 360ms var(--ease-out);
+}
+.btn-expand:hover .btn-expand-label,
+.btn-expand:focus-visible .btn-expand-label {
+    max-width: 10rem;
+    opacity: 1;
+    margin-left: 0.5rem !important;
+}
+.btn-expand .bi {
+    transition: transform 360ms var(--ease-spring);
+}
+.btn-expand:hover .bi,
+.btn-expand:focus-visible .bi {
+    transform: rotate(90deg);
+}
+
+/* 13 Undo toast */
+.undo-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--bs-dark);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    transform: translate(-50%, 150%);
+    transition: transform 360ms var(--ease-out);
+    overflow: hidden;
+}
+.undo-toast.show {
+    transform: translate(-50%, 0);
+}
+.undo-toast .undo-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background: var(--bs-primary);
+    transform-origin: left;
+}
+.undo-toast button {
+    color: #6ea8fe;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
