@@ -1,0 +1,42 @@
+# Runs the marketplace with Apache + PHP and MariaDB.
+#   docker compose up --build
+# then open http://localhost:8080
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_USER: marketplace
+      MARIADB_PASSWORD: marketplace
+    volumes:
+      - db-data:/var/lib/mysql
+      # Run once, on the first start: schema, sample data, then the user's grants
+      - ./db/Creazione db.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/Popolazione db.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - ./db/docker-grants.sql:/docker-entrypoint-initdb.d/03-grants.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_USER: marketplace
+      DB_PASSWORD: marketplace
+      DB_NAME: marketplace_universitario
+    volumes:
+      - pdf-storage:/var/www/html/storage/pdf
+      - images:/var/www/html/public/assets/img
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
+  pdf-storage:
+  images:

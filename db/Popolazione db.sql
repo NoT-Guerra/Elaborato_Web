@@ -1,3 +1,5 @@
+USE marketplace_universitario;
+
 INSERT INTO facolta (nome_facolta) VALUES 
 ('Ingegneria'),
 ('Giurisprudenza'),
