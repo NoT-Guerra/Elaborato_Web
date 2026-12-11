@@ -52,43 +52,43 @@ INSERT INTO annuncio (titolo, descrizione, prezzo, categoria_id, condizione_id,
                      is_digitale, immagine_url, venditore_id, corso_id, facolta_id) VALUES 
 ('Analisi Matematica 1 - Bramanti', 
  'Libro di testo in ottime condizioni, usato solo per un semestre. Include tutti gli esercizi risolti e appunti a margine utili per la preparazione dell''esame.', 
- 25.00, 1, 2, FALSE, 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e', 1, 1, 1),
+ 25.00, 1, 2, FALSE, 'sample-analisi-bramanti.jpg', 1, 1, 1),
 
 ('Appunti Diritto Costituzionale', 
  'Appunti completi del corso 2024/2025, scritti a mano e molto dettagliati. Include tutte le lezioni, i riferimenti normativi e i casi studio discussi in aula.', 
- 15.00, 2, 3, FALSE, 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85', 2, 3, 2),
+ 15.00, 2, 3, FALSE, 'sample-appunti-diritto.jpg', 2, 3, 2),
 
 ('Fisica Generale 1 - Mazzoldi Nigro Voci', 
  'Libro classico per il corso di Fisica 1. Qualche sottolineatura a matita ma in generale ottime condizioni. Copertina integra e pagine bianche.', 
- 30.00, 1, 3, FALSE, 'https://images.unsplash.com/photo-1532094349884-543bc11b234d', 3, 2, 1),
+ 30.00, 1, 3, FALSE, 'sample-fisica-mazzoldi.jpg', 3, 2, 1),
 
 ('Appunti Programmazione Java', 
  'Appunti digitali in PDF dal corso completo, con esempi di codice ed esercizi risolti. Formato organizzato per capitoli, perfetto per lo studio autonomo.', 
- 12.00, 3, 1, TRUE, 'https://images.unsplash.com/photo-1516116216624-53e697fedbea', 5, 5, 4),
+ 12.00, 3, 1, TRUE, 'sample-appunti-java.jpg', 5, 5, 4),
 
 ('Chimica Organica - Bruice', 
  'Libro in editrice italiana, mai usato. Regalo perché ho cambiato corso di laurea. Ancora nella plastica originale, completamente nuovo.', 
- 45.00, 1, 1, FALSE, 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69', 4, 4, 3),
+ 45.00, 1, 1, FALSE, 'sample-chimica-bruice.jpg', 4, 4, 3),
 
 ('Appunti Storia Contemporanea', 
  'Appunti delle lezioni integrati con il libro. Riassunti completi per ogni capitolo, linee temporali e schemi concettuali per memorizzare gli eventi storici.', 
- 10.00, 2, 3, FALSE, 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173', 2, 6, 6),
+ 10.00, 2, 3, FALSE, 'sample-appunti-storia.jpg', 2, 6, 6),
 
 ('Economia Aziendale - Airoldi Brunetti Coda', 
  'Libro ben tenuto con alcuni appunti a margine. Ottimo per preparare l''esame, include esempi pratici e casi aziendali reali.', 
- 28.00, 1, 3, FALSE, 'https://images.unsplash.com/photo-1554224155-6726b3ff858f', 7, 7, 7),
+ 28.00, 1, 3, FALSE, 'sample-economia-aziendale.jpg', 7, 7, 7),
 
 ('Appunti Anatomia Umana', 
  'Appunti completi con illustrazioni e schemi anatomici. Perfetti per lo studio della materia, organizzati per sistemi (scheletrico, muscolare, nervoso).', 
- 20.00, 2, 2, FALSE, 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56', 8, 8, 8),
+ 20.00, 2, 2, FALSE, 'sample-appunti-anatomia.jpg', 8, 8, 8),
 
 ('Advanced Java Programming', 
  'PDF con esempi avanzati di programmazione Java, design patterns e best practices. Aggiornato alle ultime versioni del linguaggio.', 
- 18.50, 3, 1, TRUE, 'https://images.unsplash.com/photo-1555066931-4365d14bab8c', 5, 5, 4),
+ 18.50, 3, 1, TRUE, 'sample-advanced-java.jpg', 5, 5, 4),
 
 ('Eserciziario Analisi Matematica', 
  'PDF con oltre 300 esercizi risolti e commentati. Perfetto per la preparazione degli esami di Analisi 1 e 2.', 
- 14.99, 3, 1, TRUE, 'https://images.unsplash.com/photo-1509228468518-180dd4864904', 1, 1, 1);
+ 14.99, 3, 1, TRUE, 'sample-eserciziario-analisi.jpg', 1, 1, 1);
 
 INSERT INTO annuncio_pdf (annuncio_id, pdf_path, original_filename) VALUES 
 (4, 'demo_appunti_java.pdf', 'Appunti_Programmazione_Java_Completo.pdf'),

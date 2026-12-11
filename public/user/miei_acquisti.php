@@ -93,7 +93,7 @@ $stmt->close();
                         <div class="card h-100 border-0 shadow-sm">
                             <?php
                             $img_db = $acquisto['immagine_url'];
-                            $immagine_url = 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=600';
+                            $immagine_url = '../assets/img/sample-analisi-bramanti.jpg';
                             if (!empty($img_db)) {
                                 if (str_starts_with($img_db, 'http')) {
                                     $immagine_url = $img_db;
