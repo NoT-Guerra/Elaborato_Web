@@ -1,0 +1,2 @@
+# Purchased PDFs are served only through public/shop/download_pdf.php.
+Require all denied

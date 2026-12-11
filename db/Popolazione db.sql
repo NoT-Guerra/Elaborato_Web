@@ -89,9 +89,9 @@ INSERT INTO annuncio (titolo, descrizione, prezzo, categoria_id, condizione_id,
  14.99, 3, 1, TRUE, 'https://images.unsplash.com/photo-1509228468518-180dd4864904', 1, 1, 1);
 
 INSERT INTO annuncio_pdf (annuncio_id, pdf_path, original_filename) VALUES 
-(4, 'pdfs/appunti_java.pdf', 'Appunti_Programmazione_Java_Completo.pdf'),
-(9, 'pdfs/advanced_java.pdf', 'Advanced_Java_Programming_2024.pdf'),
-(10, 'pdfs/esercizi_analisi.pdf', 'Eserciziario_Analisi_Matematica.pdf');
+(4, 'demo_appunti_java.pdf', 'Appunti_Programmazione_Java_Completo.pdf'),
+(9, 'demo_advanced_java.pdf', 'Advanced_Java_Programming_2024.pdf'),
+(10, 'demo_esercizi_analisi.pdf', 'Eserciziario_Analisi_Matematica.pdf');
 
 INSERT INTO vendita (annuncio_id, acquirente_id, venditore_id, prezzo_vendita, data_vendita) VALUES 
 (4, 2, 5, 12.00, '2024-01-15 10:30:00'),

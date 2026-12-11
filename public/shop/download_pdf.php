@@ -7,6 +7,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 require_once __DIR__ . '/../../app/config/database.php';
+require_once __DIR__ . '/../../app/security.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['vendita_id']) && isset($_POST['annuncio_id'])) {
     $vendita_id = intval($_POST['vendita_id']);
@@ -34,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['vendita_id']) && isse
         $original_filename = $row['original_filename'];
 
         // verifica che file esista
-        $real_path = __DIR__ . '/../' . $pdf_path;
+        $real_path = pdf_storage_path($pdf_path);
         if (file_exists($real_path)) {
             // header per il download
             header('Content-Type: application/pdf');

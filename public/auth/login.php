@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             SELECT u.id_utente, u.nome, u.cognome, u.email, u.password, u.isAdmin, f.nome_facolta
             FROM utenti u
             LEFT JOIN facolta f ON u.facolta_id = f.id_facolta
-            WHERE u.email = ?
+            WHERE u.email = ? AND u.is_attivo = 1
             LIMIT 1
         ");
 

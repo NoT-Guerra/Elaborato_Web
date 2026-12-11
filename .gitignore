@@ -1,0 +1,5 @@
+# Uploaded content
+storage/pdf/*
+!storage/pdf/demo_*.pdf
+
+.vscode/

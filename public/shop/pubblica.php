@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../../app/config/database.php';
+require_once __DIR__ . '/../../app/security.php';
 if (!isset($_SESSION['loggedin']) || $_SESSION['loggedin'] !== true) {
     header('Location: ../auth/login.php');
     exit;
@@ -147,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $message = "Il PDF è troppo grande (massimo 10MB).";
                         $message_type = 'danger';
                     } else {
-                        $uploadDir = '../assets/pdf/';
+                        $uploadDir = PDF_STORAGE_DIR;
                         if (!is_dir($uploadDir)) {
                             mkdir($uploadDir, 0755, true);
                         }
@@ -165,11 +166,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             if ($mime === 'application/pdf') {
                                 // sanitizza il nome del file
                                 $safeFileName = preg_replace('/[^a-zA-Z0-9\._-]/', '_', $fileName);
-                                $newFileName = md5(time() . $fileName) . '.pdf';
+                                $newFileName = bin2hex(random_bytes(16)) . '.pdf';
                                 $dest_path = $uploadDir . $newFileName;
 
                                 if (move_uploaded_file($fileTmpPath, $dest_path)) {
-                                    $pdf_path = "assets/pdf/" . $newFileName;
+                                    $pdf_path = $newFileName;
                                     $original_pdf_name = $safeFileName;
                                 } else {
                                     $message = 'Errore nel caricamento del PDF.';
