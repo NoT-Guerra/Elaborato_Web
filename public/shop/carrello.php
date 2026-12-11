@@ -1,6 +1,11 @@
 <?php
 session_start();
 
+if (!isset($_SESSION['user_id'])) {
+    header('Location: ../auth/login.php');
+    exit;
+}
+
 // mostra messaggi di errore o successo
 if (isset($_SESSION['error_message'])) {
     echo '<div class="alert alert-danger alert-dismissible fade show m-2" role="alert">
@@ -19,11 +24,7 @@ if (isset($_SESSION['success_message'])) {
 }
 require_once __DIR__ . '/../../app/config/database.php';
 
-if (!isset($_SESSION['user_id'])) {
-    $id_utente_loggato = 1;
-} else {
-    $id_utente_loggato = $_SESSION['user_id'];
-}
+$id_utente_loggato = $_SESSION['user_id'];
 
 $sql = "SELECT 
             a.id_annuncio, 
@@ -91,6 +92,7 @@ function format_currency($amount)
     <title>Carrello</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="../assets/css/animations.css" />
     <script>
         // tema scuro/chiaro
         (function () {
@@ -107,13 +109,13 @@ function format_currency($amount)
                     class="bi bi-arrow-left fs-4" aria-hidden="true"></span></a>
             <div>
                 <h1 class="h5 fw-bold mb-0">Il tuo carrello</h1>
-                <div class="text-muted small"><?php echo $item_count; ?> articolo/i</div>
+                <div class="text-muted small"><span id="cart-count"><?php echo $item_count; ?></span> articolo/i</div>
             </div>
         </header>
 
         <?php if ($item_count > 0): ?>
             <?php foreach ($cart_items as $item): ?>
-                <div class="card shadow-sm my-3 mx-2">
+                <div class="card shadow-sm my-3 mx-2 cart-item" data-id="<?php echo $item['id']; ?>" data-price="<?php echo $item['price']; ?>">
                     <div class="card-body d-flex align-items-start">
                         <div class="flex-shrink-0 me-3">
                             <img src="<?php echo htmlspecialchars($item['image']); ?>" class="rounded"
@@ -126,7 +128,7 @@ function format_currency($amount)
                             <p class="card-text text-muted mb-3 small"><?php echo htmlspecialchars($item['university']); ?></p>
                             <div class="fw-bold text-body"><?php echo format_currency($item['price']); ?></div>
                         </div>
-                        <form action="rimuovi.php" method="POST">
+                        <form action="rimuovi.php" method="POST" class="remove-form">
                             <input type="hidden" name="id_annuncio" value="<?php echo $item['id']; ?>" />
                             <button type="submit" class="btn btn-link text-danger p-0 ms-3" aria-label="Rimuovi prodotto"><span
                                     class="bi bi-trash fs-4" aria-hidden="true"></span></button>
@@ -138,11 +140,11 @@ function format_currency($amount)
             <div class="card shadow-sm mt-4 mx-2 p-3">
                 <div class="d-flex justify-content-between mb-2">
                     <span>Subtotale</span>
-                    <span class="fw-semibold"><?php echo format_currency($subtotal); ?></span>
+                    <span class="fw-semibold" id="cart-subtotal"><?php echo format_currency($subtotal); ?></span>
                 </div>
                 <div class="d-flex justify-content-between pt-3 border-top">
                     <span class="fw-bold fs-5">Totale</span>
-                    <span class="fw-bold fs-5"><?php echo format_currency($total); ?></span>
+                    <span class="fw-bold fs-5" id="cart-total"><?php echo format_currency($total); ?></span>
                 </div>
                 <form action="processa_pagamento.php" method="POST">
                     <button type="submit" class="btn btn-primary w-100 py-3 mt-3 fw-bold">
@@ -150,14 +152,72 @@ function format_currency($amount)
                     </button>
                 </form>
             </div>
-        <?php else: ?>
-            <div class="text-center py-5">
+        <?php endif; ?>
+            <div class="text-center py-5" id="cart-empty" <?php echo $item_count > 0 ? 'hidden' : ''; ?>>
                 <span class="bi bi-cart3 fs-1 text-muted" aria-hidden="true"></span>
                 <p class="mt-3 text-muted">Il tuo carrello è vuoto.</p>
                 <a href="../index.php" class="btn btn-primary mt-3">Inizia lo shopping</a>
             </div>
-        <?php endif; ?>
     </div>
+
+    <script src="../assets/js/animations.js"></script>
+    <script>
+        // Removing an item: the card collapses, the totals count down and a toast offers "Annulla".
+        // The item is removed on the server right away; undo puts it back in the cart.
+        const euro = v => '€' + v.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        function animateAmount(el, from, to) {
+            el.dataset.countTo = to;
+            if (Anim.reduced()) { el.textContent = euro(to); return; }
+            const start = performance.now();
+            (function frame(now) {
+                const t = Math.min(1, (now - start) / 500);
+                el.textContent = euro(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+                if (t < 1) requestAnimationFrame(frame);
+            })(start);
+        }
+
+        function refreshTotals() {
+            const visible = [...document.querySelectorAll('.cart-item')].filter(el => !el.hidden);
+            const total = visible.reduce((sum, el) => sum + parseFloat(el.dataset.price), 0);
+            const subtotalEl = document.getElementById('cart-subtotal');
+            if (subtotalEl) {
+                const previous = parseFloat(subtotalEl.dataset.countTo ?? total);
+                animateAmount(subtotalEl, previous, total);
+                animateAmount(document.getElementById('cart-total'), previous, total);
+            }
+            document.getElementById('cart-count').textContent = visible.length;
+            const summary = subtotalEl?.closest('.card');
+            if (summary) summary.hidden = visible.length === 0;
+            document.getElementById('cart-empty').hidden = visible.length > 0;
+        }
+
+        document.querySelectorAll('.remove-form').forEach(form => {
+            form.addEventListener('submit', e => {
+                e.preventDefault();
+                const card = form.closest('.cart-item');
+                const id = card.dataset.id;
+                fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data.success) { form.submit(); return; }
+                        Anim.collapse(card).then(refreshTotals);
+                        Anim.undoToast('Articolo rimosso dal carrello', () => {
+                            fetch('aggiungi_carrello.php', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ id_annuncio: id })
+                            })
+                                .then(res => res.json())
+                                .then(back => {
+                                    if (back.success) { Anim.expand(card); refreshTotals(); }
+                                });
+                        });
+                    })
+                    .catch(() => form.submit());
+            });
+        });
+    </script>
 </body>
 
 </html>

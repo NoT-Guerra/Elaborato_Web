@@ -104,6 +104,7 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
     <title>UniboMarket - Home</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+    <link rel="stylesheet" href="assets/css/animations.css"/>
     <style>
         .annuncio.nascosto {
             display: none !important;
@@ -434,15 +435,17 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
                         </a>
                     <?php endif; ?>
 
-                    <a href="shop/pubblica.php"
-                        class="btn btn-dark d-flex align-items-center justify-content-center px-3">
-                        <span class="bi bi-plus-circle"></span>
-                        <span class="d-none d-md-inline ms-2">Pubblica</span>
+                    <a href="shop/pubblica.php" aria-label="Pubblica annuncio"
+                        class="btn btn-dark d-flex align-items-center justify-content-center px-3 btn-expand">
+                        <span class="bi bi-plus-circle" aria-hidden="true"></span>
+                        <span class="btn-expand-label ms-2">Pubblica</span>
                     </a>
 
                     <button id="btn-tema" class="btn btn-outline-secondary" aria-label="Cambia tema">
-                        <span id="icona-luna" class="bi bi-moon"></span>
-                        <span id="icona-sole" class="bi bi-sun d-none"></span>
+                        <span class="icon-morph">
+                            <span id="icona-luna" class="bi bi-moon"></span>
+                            <span id="icona-sole" class="bi bi-sun d-none"></span>
+                        </span>
                     </button>
 
                     <button class="btn btn-link text-body p-0 ms-2" type="button" data-bs-toggle="offcanvas"
@@ -583,6 +586,16 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
                             </div>
                         </div>
 
+                        <div class="mb-3">
+                            <label for="sortAnnunci" class="form-label small fw-semibold">Ordina per</label>
+                            <select id="sortAnnunci" class="form-select form-select-sm">
+                                <option value="recenti">Più recenti</option>
+                                <option value="prezzo-asc">Prezzo crescente</option>
+                                <option value="prezzo-desc">Prezzo decrescente</option>
+                                <option value="titolo">Titolo (A-Z)</option>
+                            </select>
+                        </div>
+
                         <button class="btn btn-outline-secondary w-100 mt-2" onclick="resetFiltri()">
                             <span class="bi bi-arrow-clockwise me-2"></span>Reset filtri
                         </button>
@@ -660,8 +673,14 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
                                                 €<?php echo number_format($annuncio['prezzo'], 2); ?>
                                             </span>
                                         </div>
-                                        <p class="small text-muted mb-2">
-                                            <?php echo htmlspecialchars(substr($annuncio['descrizione'], 0, 100) . (strlen($annuncio['descrizione']) > 100 ? '...' : '')); ?>
+                                        <?php
+                                        // first 100 characters always visible, the rest unfolds when the card is hovered or focused
+                                        $descrizione = $annuncio['descrizione'] ?? '';
+                                        $desc_breve = mb_substr($descrizione, 0, 100);
+                                        $desc_resto = mb_substr($descrizione, 100);
+                                        ?>
+                                        <p class="small text-muted mb-2 card-desc">
+                                            <?php echo htmlspecialchars($desc_breve); ?><?php if ($desc_resto !== ''): ?><span class="desc-ellipsis">...</span><span class="desc-expand"><span><?php echo htmlspecialchars($desc_resto); ?></span></span><?php endif; ?>
                                         </p>
                                         <div class="d-flex justify-content-between align-items-center mb-3">
                                             <span class="badge <?php echo $classe_categoria; ?> border">
@@ -779,6 +798,7 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/animations.js"></script>
 
     <script>
         // gestione tema
@@ -819,7 +839,7 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
             const categoriaAttiva = document.querySelector('.filter-btn.active')?.dataset.category || 'tutti';
             prezzoValore.textContent = prezzoMax + "€";
 
-            document.querySelectorAll('.annuncio').forEach(annuncio => {
+            Anim.flip(listaAnnunci, '.annuncio', () => document.querySelectorAll('.annuncio').forEach(annuncio => {
                 const titolo = annuncio.dataset.title.toLowerCase();
                 const annFacolta = annuncio.dataset.facolta;
                 const annCondizione = annuncio.dataset.condizione;
@@ -833,8 +853,26 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
                 const matchCategoria = categoriaAttiva === 'tutti' || categoriaAttiva === categoria;
 
                 annuncio.classList.toggle('nascosto', !(matchTitolo && matchFacolta && matchCondizione && matchPrezzo && matchCategoria));
-            });
+            }));
         }
+
+        // ordinamento animato: le card scivolano nella nuova posizione
+        const listaAnnunci = document.getElementById('lista-annunci');
+        const sortSelect = document.getElementById('sortAnnunci');
+        document.querySelectorAll('.annuncio').forEach((el, i) => el.dataset.index = i);
+
+        function ordinaAnnunci() {
+            const criterio = sortSelect.value;
+            const items = [...listaAnnunci.querySelectorAll('.annuncio')];
+            const confronta = {
+                'recenti': (a, b) => a.dataset.index - b.dataset.index,
+                'prezzo-asc': (a, b) => parseFloat(a.dataset.prezzo) - parseFloat(b.dataset.prezzo),
+                'prezzo-desc': (a, b) => parseFloat(b.dataset.prezzo) - parseFloat(a.dataset.prezzo),
+                'titolo': (a, b) => a.dataset.title.localeCompare(b.dataset.title, 'it')
+            }[criterio];
+            Anim.flip(listaAnnunci, '.annuncio', () => items.sort(confronta).forEach(el => listaAnnunci.appendChild(el)));
+        }
+        sortSelect.addEventListener('change', ordinaAnnunci);
 
         // gestione button filtro categorie
         const categoryContainer = document.getElementById('category-filters');
@@ -864,6 +902,10 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
             filterCondizioni.value = '';
             filterPrezzo.value = 100;
             prezzoValore.textContent = '100€';
+            if (sortSelect.value !== 'recenti') {
+                sortSelect.value = 'recenti';
+                ordinaAnnunci();
+            }
 
             filterBtns.forEach(btn => {
                 btn.classList.remove('active', 'btn-primary');
@@ -908,6 +950,8 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
                                 else counter.classList.add('d-none');
                             }
 
+                            Anim.heartPop(this, !isAdded);
+                            Anim.bump(counter);
                             if (isAdded) {
                                 icon.classList.remove('bi-suit-heart-fill', 'text-danger');
                                 icon.classList.add('bi-suit-heart');
@@ -968,6 +1012,8 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
                             if (data.count !== undefined) {
                                 counter.textContent = data.count;
                                 counter.classList.remove('d-none');
+                                Anim.bump(counter);
+                                Anim.bump(counter.parentElement.querySelector('.bi'));
                             }
                         } else {
                             showToast(data.message, false);
@@ -978,6 +1024,14 @@ if ($is_logged_in && isset($_SESSION['user_id'])) {
                         showToast('Errore di comunicazione con il server.', false);
                     });
             });
+        });
+
+        // indicatore che scorre sotto la categoria attiva
+        Anim.tabIndicator(categoryContainer, '.filter-btn', '.filter-btn.active', 'pill');
+
+        // sui dispositivi touch un tap sulla descrizione la espande
+        document.querySelectorAll('.card-desc').forEach(desc => {
+            desc.addEventListener('click', () => desc.closest('.card-annuncio').classList.toggle('is-expanded'));
         });
 
         // inizializzazione

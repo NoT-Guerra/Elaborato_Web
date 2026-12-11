@@ -6,10 +6,11 @@ $response = ['success' => false, 'message' => ''];
 
 // autenticazione utente
 if (!isset($_SESSION['user_id'])) {
-    $id_utente_loggato = 1;
-} else {
-    $id_utente_loggato = $_SESSION['user_id'];
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Devi effettuare il login.']);
+    exit;
 }
+$id_utente_loggato = $_SESSION['user_id'];
 
 $rawInput = file_get_contents('php://input');
 $input = json_decode($rawInput, true);

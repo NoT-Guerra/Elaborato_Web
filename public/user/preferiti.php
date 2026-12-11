@@ -62,6 +62,7 @@ function format_currency($amount)
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>I tuoi Preferiti - UniboMarket</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="../assets/css/animations.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
     <script>
         // gestione tema
@@ -379,6 +380,7 @@ function format_currency($amount)
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/animations.js"></script>
     <script>
         function showToast(message, isSuccess = true) {
             const toastEl = document.getElementById('liveToast');
@@ -431,15 +433,21 @@ function format_currency($amount)
                     .then(res => res.json())
                     .then(data => {
                         if (data.success) {
-                            cardCol.style.transition = "opacity 0.3s";
-                            cardCol.style.opacity = "0";
-                            setTimeout(() => {
-                                cardCol.remove();
-                                if (document.querySelectorAll('.card-annuncio').length === 0) {
-                                    location.reload();
-                                }
-                            }, 300);
-                            showToast("Rimosso dai preferiti.", true);
+                            // the other cards glide into the gap; "Annulla" adds the favourite back
+                            const grid = cardCol.parentElement;
+                            Anim.flip(grid, '.col-xl-3', () => { cardCol.hidden = true; });
+                            Anim.undoToast('Rimosso dai preferiti', () => {
+                                fetch('aggiungi_preferiti.php', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ id_annuncio: id })
+                                })
+                                    .then(res => res.json())
+                                    .then(back => {
+                                        if (back.success) Anim.flip(grid, '.col-xl-3', () => { cardCol.hidden = false; });
+                                        else showToast(back.message, false);
+                                    });
+                            });
                         } else {
                             showToast(data.message, false);
                         }

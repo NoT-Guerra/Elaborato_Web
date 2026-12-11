@@ -117,6 +117,7 @@ if ($result) {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/animations.css">
     <style>
         [data-bs-theme="dark"] #btn-tema {
             color: #fff !important;
@@ -265,7 +266,7 @@ if ($result) {
                         </div>
                         <div>
                             <p class="small mb-1">Utenti Totali</p>
-                            <h3 class="h4 mb-0 fw-bold" id="totalUsers"><?php echo $stats['total_users'] ?? 0; ?></h3>
+                            <h3 class="h4 mb-0 fw-bold" id="totalUsers" data-count-to="<?php echo (int) ($stats['total_users'] ?? 0); ?>"><?php echo $stats['total_users'] ?? 0; ?></h3>
                         </div>
                     </div>
                 </div>
@@ -278,7 +279,7 @@ if ($result) {
                         </div>
                         <div>
                             <p class="small mb-1">Annunci Attivi</p>
-                            <h3 class="h4 mb-0 fw-bold" id="activeAnnouncements">
+                            <h3 class="h4 mb-0 fw-bold" id="activeAnnouncements" data-count-to="<?php echo (int) ($stats['active_announcements'] ?? 0); ?>">
                                 <?php echo $stats['active_announcements'] ?? 0; ?>
                             </h3>
                         </div>
@@ -293,7 +294,7 @@ if ($result) {
                         </div>
                         <div>
                             <p class="small mb-1">Vendite Concluse</p>
-                            <h3 class="h4 mb-0 fw-bold" id="completedSales">
+                            <h3 class="h4 mb-0 fw-bold" id="completedSales" data-count-to="<?php echo (int) ($stats['completed_sales'] ?? 0); ?>">
                                 <?php echo $stats['completed_sales'] ?? 0; ?>
                             </h3>
                         </div>
@@ -554,6 +555,11 @@ if ($result) {
 
     <!-- scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/animations.js"></script>
+    <script>
+        Anim.countUpOnView('[data-count-to]');
+        Anim.tabIndicator(document.getElementById('adminTabs'), '.nav-link', '.nav-link.active', 'bar');
+    </script>
     <script>
         const CSRF_TOKEN = <?php echo json_encode(csrf_token()); ?>;
         // passo dati php a javascript
